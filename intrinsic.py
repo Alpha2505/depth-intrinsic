@@ -13,6 +13,9 @@
 #   color   - if the color changes across the edge it's reflectance
 #             (the color cue from Tappen, Freeman & Adelson, NIPS 2002)
 #   combined - color OR retinex (the no-depth control for the final project)
+#   huesat  - if the hue or saturation changes enough it's reflectance
+#             (the simpler chromatic rule the professor suggested for MIT;
+#             added Dec 13, 2026)
 
 import numpy as np
 from scipy.fft import dctn, idctn
@@ -73,6 +76,37 @@ def classify_color(img, threshold_deg=1.0, blur_sigma=1.0):
     return ax > threshold_deg, ay > threshold_deg
 
 
+def hue_saturation(img, blur_sigma=1.0):
+    """Hue (degrees) and saturation (0-1) of every pixel of a linear RGB image."""
+    # both stay the same when R, G and B are all scaled by the same amount,
+    # so plain shading doesn't change them
+    smooth = np.stack([gaussian_filter(img[:, :, c], blur_sigma) for c in range(3)], axis=2)
+    smooth = smooth + 1e-3  # same trick as the color cue for dark, noisy pixels
+    r, g, b = smooth[:, :, 0], smooth[:, :, 1], smooth[:, :, 2]
+    hue = np.degrees(np.arctan2(np.sqrt(3) * (g - b), 2 * r - g - b)) % 360
+    mx, mn = smooth.max(axis=2), smooth.min(axis=2)
+    sat = (mx - mn) / mx
+    return hue, sat
+
+
+def classify_huesat(img, hue_threshold=10.0, sat_threshold=0.1, min_sat=0.1, blur_sigma=1.0):
+    """Hue/saturation rule: a big enough change in hue or saturation is a reflectance edge."""
+    hue, sat = hue_saturation(img, blur_sigma)
+
+    def neighbor_test(h1, h2, s1, s2):
+        dh = np.abs(h1 - h2)
+        dh = np.minimum(dh, 360 - dh)  # hue wraps around at 360
+        # hue is meaningless for near-gray pixels, so only trust it when both are colorful
+        hue_change = (dh > hue_threshold) & (np.minimum(s1, s2) > min_sat)
+        return hue_change | (np.abs(s1 - s2) > sat_threshold)
+
+    rx = np.zeros(img.shape[:2], dtype=bool)
+    ry = np.zeros(img.shape[:2], dtype=bool)
+    rx[:, :-1] = neighbor_test(hue[:, 1:], hue[:, :-1], sat[:, 1:], sat[:, :-1])
+    ry[:-1, :] = neighbor_test(hue[1:, :], hue[:-1, :], sat[1:, :], sat[:-1, :])
+    return rx, ry
+
+
 def poisson_reconstruct(gx, gy):
     """Rebuild an image from its x/y derivatives (least squares, solved with a DCT)."""
     h, w = gx.shape
@@ -95,7 +129,7 @@ def poisson_reconstruct(gx, gy):
 
 
 def decompose(img, method="color", mask=None, retinex_threshold=0.3,
-              color_threshold=1.0):
+              color_threshold=1.0, hue_threshold=10.0, sat_threshold=0.1):
     """Split a linear RGB image into (shading, reflectance, edge map)."""
     if mask is None:
         mask = np.ones(img.shape[:2], dtype=bool)
@@ -114,6 +148,8 @@ def decompose(img, method="color", mask=None, retinex_threshold=0.3,
         cx, cy = classify_color(img, color_threshold)
         bx, by = classify_retinex(gx, gy, retinex_threshold)
         rx, ry = cx | bx, cy | by
+    elif method == "huesat":
+        rx, ry = classify_huesat(img, hue_threshold, sat_threshold)
     else:
         raise ValueError(f"Unknown method: {method}")
 
