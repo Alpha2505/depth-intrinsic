@@ -132,13 +132,19 @@ def decompose_with_geometry(img, normals, mask=None, color_threshold=1.0,
 # Control: grid-tile, NO depth/normals at all
 # ---------------------------------------------------------------------
 
-def decompose_grid_tile(img, mask=None, color_threshold=1.0, edge_threshold=0.3,
-                         tile_size=32):
+def decompose_grid_tile(img, mask=None, color_threshold=1.0, edge_threshold=0.1,
+                         tile_size=32, percentile=90):
     """No-geometry, local-only control: re-run the SAME color-cue-plus-
     Retinex decision, but separately per fixed grid tile instead of once
     globally. No depth or normals are used anywhere. This isolates
     whether a gain comes from geometry specifically, or just from
-    making decisions locally rather than over the whole image."""
+    making decisions locally rather than over the whole image.
+
+    Dec 13 fix: each tile now gets its own Retinex threshold, the given
+    percentile of the edge strengths inside that tile (object pixels only),
+    but never below edge_threshold so flat, noisy tiles don't get edges.
+    Before, every tile used the same global 0.3, which made this control
+    identical to Combined."""
     if mask is None:
         mask = np.ones(img.shape[:2], dtype=bool)
 
@@ -154,10 +160,15 @@ def decompose_grid_tile(img, mask=None, color_threshold=1.0, edge_threshold=0.3,
             y1, x1 = min(y0 + tile_size, h), min(x0 + tile_size, w)
             tile_gx = gx[y0:y1, x0:x1]
             tile_gy = gy[y0:y1, x0:x1]
-            # Retinex threshold applied PER TILE (local statistics), then
+            tile_mask = mask[y0:y1, x0:x1]
+            if not tile_mask.any():
+                continue
+            # Retinex threshold computed PER TILE (local statistics), then
             # OR'd with the (already-local, pixelwise) color cue.
-            tile_strong_x = np.abs(tile_gx) > edge_threshold
-            tile_strong_y = np.abs(tile_gy) > edge_threshold
+            mags = np.concatenate([np.abs(tile_gx[tile_mask]), np.abs(tile_gy[tile_mask])])
+            tile_threshold = max(edge_threshold, np.percentile(mags, percentile))
+            tile_strong_x = np.abs(tile_gx) > tile_threshold
+            tile_strong_y = np.abs(tile_gy) > tile_threshold
             rx[y0:y1, x0:x1] = cx[y0:y1, x0:x1] | tile_strong_x
             ry[y0:y1, x0:x1] = cy[y0:y1, x0:x1] | tile_strong_y
 
