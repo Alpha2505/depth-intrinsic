@@ -31,6 +31,7 @@ This repo starts from our Project 2 code.
 | `geometry_test.py`, `geometry_mit_test.py` | Synthetic sanity check and the 5-object MIT pilot run |
 | `main_study.py` | All methods on all 20 objects with a 2-fold split (tune on 10, test on the other 10, swap) |
 | `make_figures.py` | Figures for the slides and report from the main-study results |
+| `photos_study.py` | Runs the methods on our own photos (no ground truth, for looking at only) |
 | `intrinsic.py` | Log derivatives, Retinex and color-cue classifiers, Poisson reconstruction, `decompose()` |
 | `metrics.py` | LMSE error (Grosse et al. 2009) |
 | `io_utils.py` | Loading photos and MIT data, sRGB/linear conversion, saving figures |
@@ -71,6 +72,7 @@ each with `diffuse.png`, `shading.png`, `reflectance.png` and `mask.png`).
 .venv/bin/python depth.py --objects $(ls mit_data/MIT-intrinsic/data)   # depth for all 20 objects
 .venv/bin/python main_study.py         # 2-fold evaluation of every method -> results/main_study/ (about 1 min)
 .venv/bin/python make_figures.py       # figures -> results/main_study/
+.venv/bin/python photos_study.py       # our own photos in photos/ -> results/photos/
 .venv/bin/python synthetic.py
 .venv/bin/python evaluate_mit.py --data mit_data/MIT-intrinsic/data --sweep
 .venv/bin/python run_photos.py photos/
