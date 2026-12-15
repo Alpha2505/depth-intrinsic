@@ -8,6 +8,9 @@
 #   2. depth_vs_combined.png - per object, how much the depth rule beats
 #                              (or loses to) Combined
 #   3. examples.png       - a few objects where depth helps and where it hurts
+#   4. flat_check_effect.png - what the depth part alone does: the depth rule
+#                              with vs. without its "flat surface" check, all
+#                              other settings the same (also flat_check.csv)
 # Every image uses the settings that object was actually tested with.
 #
 # Run: python make_figures.py   (after main_study.py)
@@ -25,7 +28,8 @@ import numpy as np
 from geometry import load_geometry
 from geometry_rules import decompose_with_geometry
 from intrinsic import decompose
-from io_utils import load_mit_object, to_display
+from io_utils import list_mit_objects, load_mit_object, to_display
+from metrics import lmse
 
 DATA = "mit_data/MIT-intrinsic/data"
 RES = "results/main_study"
@@ -111,13 +115,49 @@ def example_grid(per_obj, used, objects):
     plt.close(fig)
 
 
+def flat_check_chart(used):
+    """Depth rule with vs. without the flat-surface check (everything else equal)."""
+    rows = []
+    for name in list_mit_objects(DATA):
+        o = load_mit_object(DATA, name)
+        _, n = load_geometry("depth_cache", name, 2.0)
+        p = used["Depth (proposal rule)"][name]
+        s, r, _ = decompose_with_geometry(o["image"], n, o["mask"], retinex_fallback=False, **p)
+        with_check = lmse(o["shading"], o["reflectance"], s, r, o["mask"])
+        # a huge normal threshold calls every surface flat, which switches the depth check off
+        s, r, _ = decompose_with_geometry(o["image"], n, o["mask"], retinex_fallback=False,
+                                          **dict(p, normal_threshold=10.0))
+        without = lmse(o["shading"], o["reflectance"], s, r, o["mask"])
+        rows.append((name, with_check, without))
+
+    with open(os.path.join(RES, "flat_check.csv"), "w") as f:
+        f.write("object,with_flat_check,without_flat_check\n")
+        for name, a, b in rows:
+            f.write(f"{name},{a:.4f},{b:.4f}\n")
+        f.write(f"MEAN,{np.mean([r[1] for r in rows]):.4f},{np.mean([r[2] for r in rows]):.4f}\n")
+
+    effect = {name: b - a for name, a, b in rows}  # positive = the depth check helped
+    order = sorted(effect, key=effect.get)
+    fig, ax = plt.subplots(figsize=(7, 4.6))
+    colors = [BLUE if effect[o] > 1e-6 else ORANGE if effect[o] < -1e-6 else MUTED for o in order]
+    ax.barh(order, [effect[o] for o in order], color=colors, height=0.65)
+    ax.axvline(0, color=MUTED, linewidth=0.8)
+    ax.set_xlabel("LMSE without the flat check minus LMSE with it\n(right = depth helped, left = depth hurt)", fontsize=9)
+    ax.tick_params(labelsize=8)
+    clean_axes(ax)
+    fig.tight_layout()
+    fig.savefig(os.path.join(RES, "flat_check_effect.png"), dpi=180)
+    plt.close(fig)
+
+
 def main():
-    """Make all three figures."""
+    """Make all four figures."""
     per_obj, methods = load_scores()
     used = json.load(open(os.path.join(RES, "settings_used.json")))
     mean_chart(per_obj, methods)
     difference_chart(per_obj)
     example_grid(per_obj, used, ["box", "teabag1", "cup1"])  # depth helps, color cue fails, depth hurts
+    flat_check_chart(used)
     print(f"Saved figures to {RES}/")
 
 
