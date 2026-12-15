@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra, Bhavya Teja Vejandla
-# November 18, 2026
-# CS 7170 Advanced Perception - Final Project (pilot study)
+# November 18, 2026 (updated December 14, 2026)
+# CS 7170 Advanced Perception - Final Project
 #
 # geometry_test.py
 # A synthetic scene built specifically to probe the hypothesis: a curved

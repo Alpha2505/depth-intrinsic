@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra
-# November 1, 2026
-# CS 7170 Advanced Perception - Project 2
+# November 1, 2026 (from Project 2; updated December 14, 2026)
+# CS 7170 Advanced Perception - Final Project
 #
 # io_utils.py
 # Loading images (my photos and the MIT dataset), sRGB <-> linear
@@ -58,7 +58,7 @@ def load_mit_object(data_dir, name):
     folder = os.path.join(data_dir, name)
 
     def gray(img):
-        # average the channels if the image is color
+        """Average the channels if the image is color."""
         return img.mean(axis=2) if img.ndim == 3 else img
 
     image = read_image(os.path.join(folder, "diffuse.png"))  # already linear

@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra
-# November 1, 2026
-# CS 7170 Advanced Perception - Project 2
+# November 1, 2026 (from Project 2; updated December 14, 2026)
+# CS 7170 Advanced Perception - Final Project
 #
 # metrics.py
 # LMSE (local mean squared error) from Grosse et al. ICCV 2009, the usual
@@ -36,7 +36,7 @@ def local_error(true, est, mask, window=20):
 def lmse(true_shading, true_refl, est_shading, est_refl, mask, window=20):
     """Average of the shading and reflectance errors (compared in grayscale)."""
     def gray(x):
-        # average the channels if the image is color
+        """Average the channels if the image is color."""
         return x.mean(axis=2) if x.ndim == 3 else x
 
     mask = mask.astype(np.float64)

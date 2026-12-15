@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra
-# November 1, 2026
-# CS 7170 Advanced Perception - Project 2
+# November 1, 2026 (from Project 2; updated December 14, 2026)
+# CS 7170 Advanced Perception - Final Project
 #
 # intrinsic.py
 # Main algorithm. Splits an image into reflectance and shading (I = R * S).
@@ -94,6 +94,7 @@ def classify_huesat(img, hue_threshold=10.0, sat_threshold=0.1, min_sat=0.1, blu
     hue, sat = hue_saturation(img, blur_sigma)
 
     def neighbor_test(h1, h2, s1, s2):
+        """True where two neighboring pixels differ enough in hue or saturation."""
         dh = np.abs(h1 - h2)
         dh = np.minimum(dh, 360 - dh)  # hue wraps around at 360
         # hue is meaningless for near-gray pixels, so only trust it when both are colorful

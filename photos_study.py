@@ -71,6 +71,7 @@ def main():
     overview = []
     names = sorted(f for f in os.listdir(args.photos) if f.lower().endswith(EXTENSIONS))
     for fname in names:
+        # depth, normals and every method for this photo
         name = os.path.splitext(fname)[0].replace(" ", "_")
         image = load_photo(os.path.join(args.photos, fname))
         depth, K = predict_depth(model, image)

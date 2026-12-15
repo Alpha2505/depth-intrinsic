@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra
-# November 1, 2026
-# CS 7170 Advanced Perception - Project 2
+# November 1, 2026 (from Project 2; updated December 14, 2026)
+# CS 7170 Advanced Perception - Final Project
 #
 # synthetic.py
 # Makes fake "Mondrian" scenes (colored rectangles under smooth light) where

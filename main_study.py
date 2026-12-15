@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra
 # December 13, 2026
-# CS 7170 Advanced Perception - Final Project (main study)
+# CS 7170 Advanced Perception - Final Project
 #
 # main_study.py
 # Runs every method on all 20 MIT objects and scores them fairly with a

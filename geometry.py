@@ -82,6 +82,7 @@ def main():
 
     rows = []
     for name in args.objects:
+        # normals and the smoothness signal for this object
         obj = load_mit_object(args.data, name)
         mask = obj["mask"]
         depth, normals = load_geometry(args.cache, name)
@@ -97,6 +98,7 @@ def main():
         rows.append([to_display(obj["image"], mask), (1 - depth_vis) * mask,
                      normal_vis * mask[:, :, None], change_vis * mask, smooth_vis * mask])
 
+        # summary numbers
         frac = (sx & sy)[mask].mean()
         print(f"{name}: median normal change {np.median(np.maximum(ax, ay)[mask]):.2f} deg, "
               f"{100 * frac:.0f}% of object pixels smooth at {args.threshold} deg")

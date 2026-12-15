@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra, Bhavya Teja Vejandla
-# November 18, 2026
-# CS 7170 Advanced Perception - Final Project (pilot study)
+# November 18, 2026 (updated December 14, 2026)
+# CS 7170 Advanced Perception - Final Project
 #
 # geometry_rules.py  (sent as geometry.py; renamed so it does not clash with our geometry.py)
 # Extends Project 2's intrinsic.py with a geometry cue: a monocular depth
@@ -101,9 +101,11 @@ def decompose_with_geometry(img, normals, mask=None, color_threshold=1.0,
     if mask is None:
         mask = np.ones(img.shape[:2], dtype=bool)
 
+    # log image derivatives, same as intrinsic.decompose()
     log_i = log_intensity(img)
     gx, gy = gradients(log_i)
 
+    # reflectance edges: color change OR (strong edge on a flat surface)
     cx, cy = classify_color(img, color_threshold)
     gex, gey = classify_geometry(gx, gy, normals, edge_threshold, normal_threshold)
     rx, ry = cx | gex, cy | gey
@@ -112,10 +114,12 @@ def decompose_with_geometry(img, normals, mask=None, color_threshold=1.0,
         bx, by = classify_retinex(gx, gy, retinex_threshold)  # separate, higher threshold — the real safety net
         rx, ry = rx | bx, ry | by
 
+    # ignore edges that cross the object boundary
     mx, my = pair_masks(mask)
     rx &= mx
     ry &= my
 
+    # rebuild shading from the remaining (shading) edges, then divide it out
     sx = np.where(rx | ~mx, 0.0, gx)
     sy = np.where(ry | ~my, 0.0, gy)
     log_s = poisson_reconstruct(sx, sy)

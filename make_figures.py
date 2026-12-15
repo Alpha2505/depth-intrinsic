@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra
 # December 13, 2026
-# CS 7170 Advanced Perception - Final Project (main study)
+# CS 7170 Advanced Perception - Final Project
 #
 # make_figures.py
 # Makes the figures for the slides and report from main_study.py's output:

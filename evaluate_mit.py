@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra
-# November 1, 2026
-# CS 7170 Advanced Perception - Project 2
+# November 1, 2026 (from Project 2; updated December 14, 2026)
+# CS 7170 Advanced Perception - Final Project
 #
 # evaluate_mit.py
 # Runs Retinex and the color cue on the MIT Intrinsic Images dataset

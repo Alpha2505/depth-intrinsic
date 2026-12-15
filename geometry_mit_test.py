@@ -1,6 +1,6 @@
 # Geethanjali Ravichandra, Bhavya Teja Vejandla
 # November 25, 2026
-# CS 7170 Advanced Perception - Final Project (pilot study)
+# CS 7170 Advanced Perception - Final Project (pilot study script)
 #
 # geometry_mit_test.py
 # Runs all the methods (Retinex, Color cue, Combined, Grid-tile, and two
