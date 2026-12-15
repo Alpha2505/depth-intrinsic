@@ -3,7 +3,8 @@
 **Team:** Geethanjali Ravichandra, Bhavya Teja Vejandla
 **Course:** CS 7170 Advanced Perception
 **Date:** December 2026
-**Time travel days:** (fill in)
+**OS:** macOS 26.6.2 on an Apple M4 MacBook (Python 3.14; Depth Anything 3 runs on the Mac GPU through PyTorch MPS, or on the CPU)
+**Time travel days:** None (the final project deadline is hard)
 
 ## What this project does
 
@@ -69,6 +70,8 @@ printed tea bags. We also ran the methods on three of our own photos (no ground 
 | `requirements.txt` | Python packages |
 
 ## Setup
+
+Nothing needs compiling; everything is Python.
 
 Depth Anything 3 is not on pip, so it is cloned into `third_party/`. We use Python 3.14
 (PyTorch and DA3's dependencies have wheels for it). `requirements.txt` only lists what DA3
