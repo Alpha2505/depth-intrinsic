@@ -113,4 +113,4 @@ Optional checks:
 
 ## Not done
 
-- ISD (illuminant spectral direction) cue from the professor's network: in progress / future work.
+- ISD (illuminant spectral direction) cue from the professor's network: left for future work, because it needs access to the network weights and more setup time than we had.
